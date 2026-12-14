@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Call Break &amp; 13-Card Rummy Scoring Engine (Zero-Dependency JS)</title>
+  <meta name="description" content="Open-source zero-dependency JavaScript scoring engines for Call Break integer-tenths arithmetic and 13-card Indian Rummy pure sequence and 80-point deadwood validation.">
+  <meta name="robots" content="index, follow">
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --accent:#1d4ed8; --border:#e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 18px 64px; }
+    h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; margin: 0 0 12px; }
+    h2 { font-size: 1.25rem; margin: 28px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p, li { color: #1e293b; }
+    a { color: var(--accent); text-decoration: underline; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin: 16px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    label { display:block; font-size:0.9rem; font-weight:600; margin-top:10px; }
+    input, select, button { width:100%; padding:8px 10px; margin-top:4px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; }
+    button { background:var(--accent); color:#fff; border:none; font-weight:600; cursor:pointer; margin-top:14px; }
+    button:hover { opacity: 0.92; }
+    .out { margin-top:12px; padding:10px 12px; background:#eff6ff; border-radius:8px; font-family: ui-monospace, monospace; font-size:0.92rem; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.94rem; }
+    th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; }
+    th { background:#f1f5f9; }
+    code { background:#f1f5f9; padding:2px 5px; border-radius:4px; font-size:0.9em; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Call Break &amp; 13-Card Indian Rummy Scoring Engine (JS)</h1>
+  <p>Zero-dependency client-side algorithms published for tabletop utilities, eliminating IEEE-754 decimal overtrick drift in Call Break and Ace-wrap sequence bugs in 13-card Indian Rummy.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Live Call Break Tenths Tester</h2>
+      <p>Calculates exact integer-tenths score (<code>bid * 10 + extra</code>) avoiding JS <code>0.1 + 0.2</code> float inaccuracy.</p>
+      <label for="cb-bid">Declared Bid (0–13)</label>
+      <input id="cb-bid" type="number" min="0" max="13" value="3">
+      <label for="cb-won">Tricks Won (0–13)</label>
+      <input id="cb-won" type="number" min="0" max="13" value="5">
+      <label><input id="cb-zero" type="checkbox" style="width:auto;margin-right:6px;"> Apply ZeroSpades (-8.0) when Bid = 0</label>
+      <button id="cb-run" type="button">Compute Round Score</button>
+      <div class="out" id="cb-out">Result: +3.2 (32 tenths)</div>
+      <p style="margin-top:10px;font-size:0.9rem;">Full 5-round table tracker: <a href="https://teenpattipedia.com/tools/call-break-score-calculator/">Call Break 5-Round Score Calculator</a>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Live Rummy Deadwood Cap Tester</h2>
+      <p>Applies Indian Rummy drop rules and caps raw deadwood at <code>80</code> points while excluding Wild/Cut Jokers.</p>
+      <label for="rm-raw">Unmatched Non-Joker Raw Points</label>
+      <input id="rm-raw" type="number" min="0" max="130" value="92">
+      <label for="rm-drop">Drop Type</label>
+      <select id="rm-drop">
+        <option value="">Normal Show Loss (80-pt cap)</option>
+        <option value="first">First Drop (20 pts)</option>
+        <option value="middle">Middle Drop (40 pts)</option>
+      </select>
+      <button id="rm-run" type="button">Compute Rummy Penalty</button>
+      <div class="out" id="rm-out">Result: 80 points (capped from 92)</div>
+      <p style="margin-top:10px;font-size:0.9rem;">Interactive hand builder: <a href="https://teenpattipedia.com/tools/rummy-points-calculator/">13-Card Indian Rummy Points Calculator</a>.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Deterministic Sequence &amp; Scoring Matrix</h2>
+    <table>
+      <thead><tr><th>Game</th><th>Rule Edge Case</th><th>Engine Behavior</th></tr></thead>
+      <tbody>
+        <tr><td>Call Break</td><td>Bid 3, Win 5 tricks</td><td><code>+32</code> tenths &rarr; <code>"3.2"</code></td></tr>
+        <tr><td>Call Break</td><td>Bid 3, Win 2 tricks (Bust)</td><td><code>-30</code> tenths &rarr; <code>"-3.0"</code></td></tr>
+        <tr><td>13-Card Rummy</td><td><code>A-2-3</code> &amp; <code>Q-K-A</code> same suit</td><td>Valid Pure Sequence (<code>true</code>)</td></tr>
+        <tr><td>13-Card Rummy</td><td>Wrap-around <code>K-A-2</code></td><td>Rejected (<code>false</code>)</td></tr>
+        <tr><td>13-Card Rummy</td><td>Printed or Cut Wild Joker</td><td><code>0</code> deadwood points</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Related Open Reference Tools &amp; Guides</h2>
+    <ul>
+      <li><a href="https://teenpattipedia.com/tools/family-scoreboard/">Universal Family Card Game Scoreboard</a> — Multi-game living-room score ledger across 2–8 players.</li>
+      <li><a href="https://teenpattipedia.com/tools/odds-calculator/">22,100-Hand Teen Patti Odds Calculator</a> — Exact combinatoric percentiles for 3-card hands.</li>
+      <li><a href="https://teenpattipedia.com/games/teen-patti/">Teen Patti Complete Rules &amp; Hand Hierarchy</a> — Visual tie-breaker precedence from Trail to High Card.</li>
+      <li><a href="https://teenpattipedia.com/guides/online-gaming-act-2026-india/">India Online Gaming Act 2025 &amp; Rules 2026 Overview</a> — Legal scope for cash-free social tabletop games.</li>
+    </ul>
+    <p>Source code: <a href="https://github.com/farmashonmow88-oss/call-break-rummy-scoring-js">GitHub Repository</a> · Companion post: <a href="https://dev.to/cira_graham_1adeab423a75e/building-zero-dependency-card-game-scoring-engines-in-javascript-call-break-tenths-13-card-rummy-17b6">DEV.to Engineering Walkthrough</a>.</p>
+  </section>
+</main>
+
+<script type="module">
+  import { scoreCallBreakRoundTenths, calculateRummyPoints } from './scoring.js';
+  const cbBtn = document.getElementById('cb-run');
+  cbBtn.addEventListener('click', () => {
+    const bid = Number(document.getElementById('cb-bid').value);
+    const won = Number(document.getElementById('cb-won').value);
+    const zero = document.getElementById('cb-zero').checked;
+    try {
+      const t = scoreCallBreakRoundTenths(bid, won, { zeroSpadesPenalty: zero });
+      document.getElementById('cb-out').textContent = `Result: ${(t / 10).toFixed(1)} (${t} tenths)`;
+    } catch (e) {
+      document.getElementById('cb-out').textContent = e.message;
+    }
+  });
+  const rmBtn = document.getElementById('rm-run');
+  rmBtn.addEventListener('click', () => {
+    const raw = Math.max(0, Number(document.getElementById('rm-raw').value) || 0);
+    const drop = document.getElementById('rm-drop').value || null;
+    if (drop) {
+      const pts = calculateRummyPoints([], '7', { dropType: drop });
+      document.getElementById('rm-out').textContent = `Result: ${pts} points (${drop} drop)`;
+      return;
+    }
+    const pts = Math.min(80, raw);
+    document.getElementById('rm-out').textContent = `Result: ${pts} points${raw > 80 ? ` (capped from ${raw})` : ''}`;
+  });
+</script>
+</body>
+</html>
